@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-11-30
+
 ### Fixed
 
 - Postgres `LOG:` lines, such as a service container's shutdown messages, no longer start an error block.
@@ -60,7 +62,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Flaky verdict per job: passed on a later attempt, passed on another run of the same commit, or new since the last default-branch run.
 - Pick a run by id, URL, `--pr` or `--branch`; `--rerun` re-runs failed jobs and reports the result; `--json` output.
 
-[Unreleased]: https://github.com/virling/ciwhy/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/virling/ciwhy/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/virling/ciwhy/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/virling/ciwhy/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/virling/ciwhy/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/virling/ciwhy/compare/v0.2.0...v0.2.1
