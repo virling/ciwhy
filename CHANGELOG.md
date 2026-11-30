@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Clearer npm description and search keywords.
+
 ## [0.2.4] - 2026-11-30
 
 ### Fixed
