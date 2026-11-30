@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Postgres `LOG:` lines, such as a service container's shutdown messages, no longer start an error block.
+- Runner action markers (`##[start-action ...]`, `##[end-action ...]`) are left out of the extracted log lines.
+- When a failed run has no failed jobs, the report lists the cancelled jobs with GitHub's reason, such as no runner being available.
+
 ## [0.2.3] - 2026-11-28
 
 ### Changed
