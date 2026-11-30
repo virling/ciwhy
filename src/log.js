@@ -1,9 +1,10 @@
 const ANSI = /\x1b\[[0-9;?]*[A-Za-z]/g;
 const STAMP = /^\uFEFF?\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z ?/;
 const ERROR = /##\[error\]|\bError:|ERR!|\bFAIL\b|^\s*not ok\b|✖|Traceback|panic:|fatal:|[Ee]xit code|exited with code/;
+const POSTGRES_LOG = /(^|\s)LOG:\s/;
 const SUMMARY = /^\s*# (tests|suites|pass|fail|cancelled|skipped|todo|duration_ms)\b/;
 const DIAGNOSTIC = /^\s*# (?!Subtest:)/;
-const NOISE = /node:internal\/|\(node:[a-z_]+:\d+|duration_ms|^\s*(---|\.\.\.)$|^##\[(end)?group\]|^Post job cleanup|^\[command\]|^(Prepare all required actions|Complete job name:|Cleaning up orphan processes|shell: \S+)/;
+const NOISE = /node:internal\/|\(node:[a-z_]+:\d+|duration_ms|^\s*(---|\.\.\.)$|^##\[(end)?group\]|^##\[(start|end)-action\b|^Post job cleanup|^\[command\]|^(Prepare all required actions|Complete job name:|Cleaning up orphan processes|shell: \S+)/;
 const CONTEXT = 2;
 const DIAGNOSTIC_WINDOW = 60;
 export const MAX_LINES = 40;
@@ -25,7 +26,7 @@ function tapBlock(lines, i) {
 export function extractErrors(lines) {
   const keep = new Set();
   lines.forEach((line, i) => {
-    if (!ERROR.test(line)) return;
+    if (!ERROR.test(line) || POSTGRES_LOG.test(line)) return;
     if (/^\s*not ok\b/.test(line)) {
       for (let j = Math.max(0, i - DIAGNOSTIC_WINDOW); j < i; j++) if (DIAGNOSTIC.test(lines[j]) && !SUMMARY.test(lines[j])) keep.add(j);
       for (let j = i; j <= tapBlock(lines, i); j++) keep.add(j);

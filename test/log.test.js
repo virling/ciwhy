@@ -51,3 +51,13 @@ test("runner boilerplate around an error is dropped", () => {
   const lines = ["Prepare all required actions", "Complete job name: test", "shell: /usr/bin/bash -e {0}", "Error: boom", "##[error]Process completed with exit code 1.", "Cleaning up orphan processes"];
   assert.deepEqual(extractErrors(lines), ["Error: boom", "##[error]Process completed with exit code 1."]);
 });
+
+test("postgres shutdown LOG lines do not start an error block", () => {
+  const lines = ["Error: boom", "##[error]Process completed with exit code 1.", ...Array(10).fill("ok"), '2026-11-30 14:45:01.123 UTC [1] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1', "LOG:  database system is shut down"];
+  assert.deepEqual(extractErrors(lines), ["Error: boom", "##[error]Process completed with exit code 1.", "ok"]);
+});
+
+test("runner action markers are dropped", () => {
+  const lines = ["##[start-action display=Run npm test;id=1]", "Error: boom", "##[end-action id=1]", "##[error]Process completed with exit code 1."];
+  assert.deepEqual(extractErrors(lines), ["Error: boom", "##[error]Process completed with exit code 1."]);
+});
