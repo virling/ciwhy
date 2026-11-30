@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-01
+
 ### Changed
 
 - Clearer npm description and search keywords.
@@ -66,7 +68,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Flaky verdict per job: passed on a later attempt, passed on another run of the same commit, or new since the last default-branch run.
 - Pick a run by id, URL, `--pr` or `--branch`; `--rerun` re-runs failed jobs and reports the result; `--json` output.
 
-[Unreleased]: https://github.com/virling/ciwhy/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/virling/ciwhy/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/virling/ciwhy/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/virling/ciwhy/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/virling/ciwhy/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/virling/ciwhy/compare/v0.2.1...v0.2.2
