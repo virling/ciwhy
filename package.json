@@ -1,7 +1,7 @@
 {
   "name": "@virling/ciwhy",
   "version": "0.2.4",
-  "description": "Why did GitHub Actions fail, and is it flaky? One command, using the gh CLI",
+  "description": "Why did GitHub Actions fail, and is it flaky? Finds the real error in a failed run",
   "type": "module",
   "bin": {
     "ciwhy": "bin/ciwhy.js"
@@ -18,7 +18,10 @@
     "ci",
     "flaky-tests",
     "gh",
-    "logs"
+    "logs",
+    "github-action",
+    "debugging",
+    "cli"
   ],
   "files": [
     "bin",
