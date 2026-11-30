@@ -33,9 +33,9 @@ const jobsAt = (gh, path) => JSON.parse(gh(["api", "--paginate", "--slurp", path
 const allJobs = (gh, repo, id) => jobsAt(gh, `repos/${repo}/actions/runs/${id}/jobs?filter=all&per_page=100`);
 const passed = (jobs, name) => jobs.find((j) => j.name === name && j.conclusion === "success");
 
-function failedJobs(jobs) {
+function latestJobs(jobs, conclusions) {
   const latest = new Map();
-  for (const j of jobs) if (FAILED.includes(j.conclusion) && !(latest.get(j.name)?.run_attempt > j.run_attempt)) latest.set(j.name, j);
+  for (const j of jobs) if (conclusions.includes(j.conclusion) && !(latest.get(j.name)?.run_attempt > j.run_attempt)) latest.set(j.name, j);
   return [...latest.values()];
 }
 
@@ -76,10 +76,18 @@ function jobLog(gh, repo, id) {
 export function analyze(gh, repo, target) {
   const jobs = allJobs(gh, repo, target.id);
   const judge = evidence(gh, repo, target, jobs);
+  const failed = latestJobs(jobs, FAILED);
+  const cancelled = failed.length ? [] : latestJobs(jobs, ["cancelled"]).filter((j) => !jobs.some((o) => o.name === j.name && o.run_attempt > j.run_attempt));
   return {
     repo,
     run: { id: target.id, name: target.name, url: target.html_url, branch: target.head_branch, sha: target.head_sha, attempts: target.run_attempt, conclusion: target.conclusion },
-    jobs: failedJobs(jobs).map((job) => ({
+    cancelled: cancelled.map((job) => ({
+      name: job.name,
+      attempt: job.run_attempt,
+      url: job.html_url,
+      reason: api(gh, `repos/${repo}/check-runs/${job.id}/annotations`)[0]?.message ?? null,
+    })),
+    jobs: failed.map((job) => ({
       id: job.id,
       name: job.name,
       attempt: job.run_attempt,
@@ -114,6 +122,7 @@ export function render(report) {
   const { run } = report;
   const out = [`${report.repo}  ${run.name} run ${run.id}  ${run.branch} ${run.sha.slice(0, 7)}  ${plural(run.attempts, "attempt")}, ${run.conclusion ?? "in progress"}`, run.url];
   if (!report.jobs.length) out.push("", "No failed jobs in any attempt.");
+  for (const job of report.cancelled ?? []) out.push("", `CANCELLED ${job.name}  attempt ${job.attempt}`, `  ${job.reason ?? "no reason given"}`, `  ${job.url}`);
   for (const job of report.jobs) {
     out.push("", `FAILED ${job.name}  attempt ${job.attempt}${job.step ? `  step: ${job.step}` : ""}`, `  ${job.verdict}: ${job.evidence}`, `  ${job.url}`, "");
     out.push(...(job.lines.length ? job.lines : [noLines(job)]).map((l) => `    ${l}`));
@@ -159,6 +168,7 @@ export function renderMarkdown(report, limit = 65000) {
     `${span(run.branch)} \`${run.sha.slice(0, 7)}\`, ${plural(run.attempts, "attempt")}, ${run.conclusion ?? "in progress"}`,
   ];
   if (!jobs.length) out.push("", "No failed jobs in any attempt.");
+  for (const job of report.cancelled ?? []) out.push("", `- ${span(job.name)}, attempt ${job.attempt}, [cancelled](${job.url}): ${job.reason ?? "no reason given"}`);
   if (report.rerun) out.push("", ...codeBlock(renderRerun(report.rerun).split("\n"), Infinity));
   const budget = Math.floor((limit - out.join("\n").length) / Math.max(1, jobs.length)) - 1000;
   const many = jobs.length > 1;

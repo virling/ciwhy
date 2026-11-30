@@ -246,3 +246,22 @@ test("comment.sh finds a fork pull request by owner and branch", () => {
   assert.ok(calls[3].startsWith("api -X POST repos/acme/widget/issues/7/comments -F body=@"));
   assert.equal(calls.length, 4);
 });
+
+test("a failed run with only cancelled jobs shows why they were cancelled", () => {
+  const target = { ...API["repos/acme/widget/actions/runs/100"], id: 300 };
+  const reason = "The job was not acquired by Runner of type hosted even after multiple attempts";
+  const { gh } = fakeGh({
+    "repos/acme/widget/actions/runs/300/jobs?filter=all&per_page=100": {
+      jobs: [
+        { id: 3001, name: "test (ubuntu-latest, 24)", conclusion: "success", run_attempt: 1, html_url: "https://example.com/3001" },
+        { id: 3002, name: "test (macos-latest, 24)", conclusion: "cancelled", run_attempt: 1, html_url: "https://example.com/3002" },
+      ],
+    },
+    "repos/acme/widget/check-runs/3002/annotations": [{ message: reason }],
+  });
+  const report = analyze(gh, REPO, target);
+  assert.deepEqual(report.jobs, []);
+  assert.deepEqual(report.cancelled, [{ name: "test (macos-latest, 24)", attempt: 1, url: "https://example.com/3002", reason }]);
+  assert.match(render(report), new RegExp(`No failed jobs in any attempt\\.\\n\\nCANCELLED test \\(macos-latest, 24\\)  attempt 1\\n  ${reason}`));
+  assert.match(renderMarkdown(report), /- `test \(macos-latest, 24\)`, attempt 1, \[cancelled\]\(https:\/\/example\.com\/3002\): The job was not acquired/);
+});
